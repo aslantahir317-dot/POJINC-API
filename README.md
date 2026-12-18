@@ -1,41 +1,44 @@
 # POJINC API
 
-POJINC, OpenAI-compatible chat API formatını kullanan bağımsız bir API geçididir.
+POJINC, Groq üzerinde çalışan Qwen modeline OpenAI uyumlu sohbet API biçimiyle erişim sağlayan bağımsız bir API geçididir.
+
+## Varsayılan model ayarları
+
+- Sağlayıcı: Groq
+- API adresi: `https://api.groq.com/openai/v1`
+- Model: `qwen/qwen3.8-27b`
+
+Model kimliği ve sağlayıcı ayarları Render yapılandırmasında tanımlıdır. Model erişimi, sağlayıcı hesabının kullanım limitlerine ve erişim koşullarına bağlıdır.
 
 ## Uç noktalar
 
 - `GET /` — servis bilgisi
 - `GET /health` — sağlık kontrolü
-- `POST /admin/keys` — API anahtarı oluşturma
+- `POST /admin/keys` — POJINC API anahtarı oluşturma
 - `GET /v1/models` — bağlı model listesi
 - `POST /v1/chat/completions` — sohbet tamamlama
 
 ## Render kurulumu
 
-Bu depoyu Render'a bağlayıp **New + Web Service** ile dağıt. Render, `render.yaml` ayarlarını okuyabilir.
+1. Bu depoyu Render'a bağla ve **New + Web Service** seç.
+2. Render'ın `render.yaml` yapılandırmasını kullanmasına izin ver.
+3. Environment bölümünde aşağıdaki iki gizli değeri oluştur:
+   - `POJINC_ADMIN_KEY`: uzun, tahmin edilmesi zor yönetici parolası.
+   - `POJINC_SIGNING_SECRET`: en az 32 rastgele baytlık gizli imzalama değeri.
+4. `UPSTREAM_API_KEY` alanına Groq API anahtarını gir.
 
-Aşağıdaki ortam değişkenlerini Render servisinin Environment bölümünde ayarla:
+Gizli anahtarları GitHub'a veya herkese açık dosyalara koyma. API anahtarlarını sohbet mesajlarında paylaşma. Hesap ve API anahtarı işlemlerini uygun yaş ve hizmet koşullarına göre bir ebeveyn/vasinin yardımıyla yürüt.
 
-| Değişken | Açıklama |
-|---|---|
-| `POJINC_ADMIN_KEY` | Yönetici anahtarı; güçlü ve tahmin edilemez olmalı |
-| `POJINC_SIGNING_SECRET` | API anahtarlarını imzalamak için gizli değer |
-| `UPSTREAM_BASE_URL` | Model sağlayıcısının OpenAI-uyumlu temel URL'si; `/v1` dahil |
-| `UPSTREAM_API_KEY` | Model sağlayıcısının gizli anahtarı |
-| `UPSTREAM_MODEL` | Kullanılacak model kimliği |
+## POJINC API anahtarı oluşturma
 
-Gizli anahtarları GitHub koduna yazma. Yalnızca Render Environment alanında sakla. Model sağlayıcısı henüz bağlanmadıysa `/health` çalışır; sohbet isteği `503` döndürür.
-
-## API anahtarı oluşturma
-
-Yönetici anahtarını güvenli bir yerde tut. Şu isteği gönder:
+Dağıtım tamamlandıktan sonra kendi servis adresinle şu isteği gönder:
 
 ```bash
 curl -X POST "https://YOUR-RENDER-SERVICE.onrender.com/admin/keys" \
   -H "X-Admin-Key: YOUR_POJINC_ADMIN_KEY"
 ```
 
-Dönen `api_key` değerini hemen kopyala. Bu sürüm anahtarı sunucuda saklamaz; anahtar imza ile doğrulanır ve iptal/tek tek silme özelliği henüz yoktur. İmzalama sırrını değiştirirsen daha önce oluşturulan tüm anahtarlar geçersiz olur.
+Dönen `api_key` değerini hemen güvenli bir yere kaydet. Bu ilk sürümde anahtar sunucuda saklanmaz; imza ile doğrulanır. Tek tek anahtar iptali henüz desteklenmez. İmzalama sırrını değiştirirsen önceden oluşturulmuş bütün POJINC anahtarları geçersiz olur.
 
 ## Sohbet isteği
 
@@ -49,8 +52,6 @@ curl -X POST "https://YOUR-RENDER-SERVICE.onrender.com/v1/chat/completions" \
     ]
   }'
 ```
-
-İstemci, OpenAI sohbet tamamlama biçiminde istek gönderir. POJINC isteği yapılandırdığın model sunucusuna iletir; model sağlayıcısı seçimi ve modelin kendisi ayrı yapılandırılır.
 
 ## Yerel çalıştırma
 
