@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: pojinc-api
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: POJINC_ADMIN_KEY
+        sync: false
+      - key: POJINC_SIGNING_SECRET
+        sync: false
+      - key: UPSTREAM_BASE_URL
+        sync: false
+      - key: UPSTREAM_API_KEY
+        sync: false
+      - key: UPSTREAM_MODEL
+        sync: false
