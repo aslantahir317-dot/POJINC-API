@@ -27,6 +27,8 @@ def db():
 
 @app.on_event("startup")
 def startup():
+    if not DATABASE_URL:
+        return
     with db() as c:
         c.execute("CREATE TABLE IF NOT EXISTS users(id BIGSERIAL PRIMARY KEY, username TEXT UNIQUE NOT NULL, password_hash TEXT NOT NULL, created_at BIGINT NOT NULL)")
         c.execute("CREATE TABLE IF NOT EXISTS api_keys(id BIGSERIAL PRIMARY KEY, user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE, label TEXT NOT NULL, key_hash TEXT UNIQUE NOT NULL, prefix TEXT NOT NULL, created_at BIGINT NOT NULL)")
