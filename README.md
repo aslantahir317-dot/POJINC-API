@@ -1,44 +1,31 @@
 # POJINC API
 
-POJINC, Groq üzerinde çalışan Qwen modeline OpenAI uyumlu sohbet API biçimiyle erişim sağlayan bağımsız bir API geçididir.
+POJINC, Groq üzerinde çalışan Qwen modeline OpenAI uyumlu sohbet API biçimiyle erişim sağlayan bir API geçididir.
 
-## Varsayılan model ayarları
+## API anahtarı alma
 
-- Sağlayıcı: Groq
-- API adresi: `https://api.groq.com/openai/v1`
-- Model: `qwen/qwen3.8-27b`
+1. POJINC servisinin Render dağıtımını aç.
+2. Servis adresine git (ör. `https://pojinc-api.onrender.com`).
+3. **Kayıt ol** bölümünden bir geliştirici hesabı oluştur.
+4. Giriş yaptıktan sonra **API anahtarı oluştur** düğmesine bas.
+5. Gösterilen `pja_...` anahtarını hemen güvenli bir yere kaydet. Anahtarın tamamı yalnızca oluşturulduğu anda gösterilir.
 
-Model kimliği ve sağlayıcı ayarları Render yapılandırmasında tanımlıdır. Model erişimi, sağlayıcı hesabının kullanım limitlerine ve erişim koşullarına bağlıdır.
+Anahtarını kimseyle paylaşma ve herkese açık kodlara ekleme. Mobil/web istemcilerinde mümkünse kendi güvenli backend'in üzerinden kullan.
 
-## Uç noktalar
+## Hesap ve anahtar uç noktaları
 
-- `GET /` — servis bilgisi
-- `GET /health` — sağlık kontrolü
-- `POST /admin/keys` — POJINC API anahtarı oluşturma
-- `GET /v1/models` — bağlı model listesi
-- `POST /v1/chat/completions` — sohbet tamamlama
+- `POST /auth/register` — kullanıcı hesabı oluşturur.
+- `POST /auth/login` — oturum açar.
+- `POST /auth/logout` — oturumu kapatır.
+- `GET /account` — oturum açmış kullanıcının hesabını ve anahtar listesini döndürür.
+- `POST /account/keys` — yeni POJINC API anahtarı üretir. JSON gövdesi: `{"label":"Mobil uygulamam"}`.
+- `DELETE /account/keys/{kid}` — yalnızca oturum sahibine ait anahtarı iptal eder.
+- `GET /health` — sağlık kontrolü.
+- `GET /v1/models` — kullanılabilir model listesi (API anahtarı gerekir).
+- `POST /v1/chat/completions` — sohbet tamamlama (API anahtarı gerekir).
+- `GET /docs` — etkileşimli API belgeleri.
 
-## Render kurulumu
-
-1. Bu depoyu Render'a bağla ve **New + Web Service** seç.
-2. Render'ın `render.yaml` yapılandırmasını kullanmasına izin ver.
-3. Environment bölümünde aşağıdaki iki gizli değeri oluştur:
-   - `POJINC_ADMIN_KEY`: uzun, tahmin edilmesi zor yönetici parolası.
-   - `POJINC_SIGNING_SECRET`: en az 32 rastgele baytlık gizli imzalama değeri.
-4. `UPSTREAM_API_KEY` alanına Groq API anahtarını gir.
-
-Gizli anahtarları GitHub'a veya herkese açık dosyalara koyma. API anahtarlarını sohbet mesajlarında paylaşma. Hesap ve API anahtarı işlemlerini uygun yaş ve hizmet koşullarına göre bir ebeveyn/vasinin yardımıyla yürüt.
-
-## POJINC API anahtarı oluşturma
-
-Dağıtım tamamlandıktan sonra kendi servis adresinle şu isteği gönder:
-
-```bash
-curl -X POST "https://YOUR-RENDER-SERVICE.onrender.com/admin/keys" \
-  -H "X-Admin-Key: YOUR_POJINC_ADMIN_KEY"
-```
-
-Dönen `api_key` değerini hemen güvenli bir yere kaydet. Bu ilk sürümde anahtar sunucuda saklanmaz; imza ile doğrulanır. Tek tek anahtar iptali henüz desteklenmez. İmzalama sırrını değiştirirsen önceden oluşturulmuş bütün POJINC anahtarları geçersiz olur.
+API anahtarları veritabanında SHA-256 özetiyle saklanır; ham anahtar tekrar görüntülenmez.
 
 ## Sohbet isteği
 
@@ -53,11 +40,22 @@ curl -X POST "https://YOUR-RENDER-SERVICE.onrender.com/v1/chat/completions" \
   }'
 ```
 
+## Render yapılandırması
+
+Render ortam değişkenleri:
+
+- `POJINC_ADMIN_KEY`: yönetici uç noktası için güçlü gizli değer.
+- `POJINC_SIGNING_SECRET`: oturum imzalama için en az 32 rastgele baytlık gizli değer.
+- `UPSTREAM_API_KEY`: Groq sağlayıcı anahtarı.
+- `UPSTREAM_BASE_URL`: varsayılan olarak `https://api.groq.com/openai/v1`.
+- `UPSTREAM_MODEL`: Render yapılandırmasında seçilen model.
+- `POJINC_DB_PATH`: SQLite veritabanı yolu (kalıcı disk kullanılıyorsa kalıcı disk konumu).
+
+Gizli değerleri GitHub'a veya herkese açık dosyalara koyma.
+
 ## Yerel çalıştırma
 
 ```bash
 pip install -r requirements.txt
 uvicorn main:app --reload
 ```
-
-API belgeleri: `/docs`
